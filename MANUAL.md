@@ -18,13 +18,14 @@ That's all.
 ```
    12:34  ( > )      12:34  (62)      12:34  (Zz)      12:34
      NAP              WAITING           ASLEEP
-     20                20:00             14:32          WAKE UP
-     min                                                any button
+     20                 20               14:32          WAKE UP
+     min                min                             any button
 ```
 
 - **NAP** — ready. The number is the nap length in minutes.
 - **WAITING** — the nap is on, but you're not asleep yet. The countdown
-  hasn't started. The small circle shows your heart rate.
+  hasn't started; the number is still your nap length. The small circle
+  shows your heart rate.
 - **ASLEEP** — sleep detected. The number counts down to the alarm.
 - **WAKE UP** — time's up.
 

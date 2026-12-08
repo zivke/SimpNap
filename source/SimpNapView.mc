@@ -15,7 +15,7 @@ function subscreen() as Graphics.BoundingBox? {
 // a black clock band on top and the sub-screen circle filled black.
 //
 //   READY     NAP / 20 / min          sub-screen: start arrow (next to START)
-//   WAITING   WAITING / 20:00         sub-screen: live heart rate
+//   WAITING   WAITING / 20 / min      sub-screen: live heart rate
 //   ASLEEP    ASLEEP / 14:32 (counts down)   sub-screen: Zz
 //   ALARM     WAKE UP / any button
 //
@@ -23,7 +23,7 @@ function subscreen() as Graphics.BoundingBox? {
 // bottom line asks for a second press, for 3 seconds.
 //
 // Watches without a sub-screen show the heart rate on the bottom line
-// instead. AMOLED watches (burn-in protection) get the colours inverted so
+// instead ("min / 62 bpm"). AMOLED watches (burn-in protection) get the colours inverted so
 // the screen isn't a white light in a dark room.
 class SimpNapView extends WatchUi.View {
   private var _data as NapData;
@@ -113,8 +113,11 @@ class SimpNapView extends WatchUi.View {
       mainFont = Graphics.FONT_NUMBER_THAI_HOT;
       foot = str(Rez.Strings.label_min);
     } else if (state == STATE_WAITING) {
+      // Same "20 / min" as the ready screen: m:ss is reserved for a
+      // countdown that is actually running, so this can't look stuck.
       caption = str(Rez.Strings.label_waiting);
-      main = formatMinSec(_data.getNapMinutes() * 60);
+      main = _data.getNapMinutes().toString();
+      mainFont = Graphics.FONT_NUMBER_THAI_HOT;
       // Plain ifs rather than a ternary over `hr == null || ...`: Strict
       // type checking narrows nullables reliably only in if statements.
       var hr = _session.getHeartRate();
@@ -124,8 +127,9 @@ class SimpNapView extends WatchUi.View {
       }
       if (sub != null) {
         subText = hrText;
+        foot = str(Rez.Strings.label_min);
       } else {
-        foot = hrText + " " + str(Rez.Strings.label_bpm);
+        foot = str(Rez.Strings.label_min) + " / " + hrText + " " + str(Rez.Strings.label_bpm);
       }
     } else if (state == STATE_ASLEEP) {
       caption = str(Rez.Strings.label_asleep);

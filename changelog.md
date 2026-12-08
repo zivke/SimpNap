@@ -18,6 +18,8 @@ follows [Semantic Versioning](https://semver.org/).
 - Safety net: if no sleep is detected within 30 minutes of Start, the
   countdown starts anyway, so a restless sleeper the watch misses still gets
   an alarm instead of sleeping on for hours.
+- While waiting for sleep the screen shows the nap length ("20 min"), not a
+  frozen countdown.
 - Live heart rate while waiting (in the Instinct sub-screen, on the bottom
   line elsewhere); a running countdown once asleep.
 - Gentle alarm: a soft double vibration every 10 s, ramping from 10% to full
