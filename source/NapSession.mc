@@ -50,6 +50,17 @@ class NapSession {
     startTimer();
   }
 
+  // BACK during a nap: arms on the first press, cancels on the second.
+  function requestCancel() as Void {
+    if (_logic.requestCancel(System.getTimer())) {
+      stop();
+    }
+  }
+
+  function isCancelArmed() as Boolean {
+    return _logic.isCancelArmed(System.getTimer());
+  }
+
   // Back out of a nap, or dismiss the alarm. Always lands on READY.
   function stop() as Void {
     disableSensors();

@@ -20,6 +20,11 @@
     <!-- In the sub-screen while asleep and counting down. -->
     <string id="label_zz">Zz</string>
 
+    <!-- After one BACK press during a nap; a second one within 3 s cancels.
+         label_cancel replaces the caption, label_back_again the bottom line. -->
+    <string id="label_cancel">CANCEL?</string>
+    <string id="label_back_again">BACK again</string>
+
     <!-- Alarm screen. -->
     <string id="label_wake_up">WAKE UP</string>
     <string id="label_any_button">any button</string>

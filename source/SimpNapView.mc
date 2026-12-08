@@ -19,6 +19,9 @@ function subscreen() as Graphics.BoundingBox? {
 //   ASLEEP    ASLEEP / 14:32 (counts down)   sub-screen: Zz
 //   ALARM     WAKE UP / any button
 //
+// After one BACK press during a nap the caption reads CANCEL? and the
+// bottom line asks for a second press, for 3 seconds.
+//
 // Watches without a sub-screen show the heart rate on the bottom line
 // instead. AMOLED watches (burn-in protection) get the colours inverted so
 // the screen isn't a white light in a dark room.
@@ -127,6 +130,12 @@ class SimpNapView extends WatchUi.View {
       main = str(Rez.Strings.label_wake_up);
       mainFont = Graphics.FONT_LARGE;
       foot = str(Rez.Strings.label_any_button);
+    }
+
+    // First BACK press during a nap: ask for the second one.
+    if ((state == STATE_WAITING || state == STATE_ASLEEP) && _session.isCancelArmed()) {
+      caption = str(Rez.Strings.label_cancel);
+      foot = str(Rez.Strings.label_back_again);
     }
 
     dc.setColor(fg, Graphics.COLOR_TRANSPARENT);

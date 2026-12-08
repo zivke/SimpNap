@@ -24,6 +24,10 @@ enum NapState {
 // there half an hour later has very likely dozed for at least that long).
 const MAX_WAIT_SECONDS = 1800;
 
+// Cancelling a nap takes two BACK presses this close together: one stray
+// press (lying on the watch) must not silently kill the alarm.
+const CANCEL_CONFIRM_MS = 3000;
+
 class NapLogic {
   private var _state as NapState = STATE_READY;
   private var _detector as SleepDetector;
@@ -31,6 +35,7 @@ class NapLogic {
   private var _startMs as Number = 0;
   private var _wakeAtMs as Number = 0;
   private var _alarmSeconds as Number = 0;
+  private var _cancelArmedMs as Number? = null; // first BACK press, if any
 
   function initialize() {
     _detector = new SleepDetector();
@@ -44,12 +49,31 @@ class NapLogic {
     _detector = new SleepDetector();
     _napMinutes = napMinutes;
     _startMs = nowMs;
+    _cancelArmedMs = null;
     _state = STATE_WAITING;
   }
 
   // Cancel a nap, or dismiss the alarm.
   function stop() as Void {
+    _cancelArmedMs = null;
     _state = STATE_READY;
+  }
+
+  // BACK during a nap: the first press only arms the cancel, a second one
+  // within CANCEL_CONFIRM_MS cancels. Returns true if the nap was cancelled.
+  function requestCancel(nowMs as Number) as Boolean {
+    if (isCancelArmed(nowMs)) {
+      stop();
+      return true;
+    }
+    _cancelArmedMs = nowMs;
+    return false;
+  }
+
+  // Waiting for the confirming second BACK press (the view shows a hint).
+  function isCancelArmed(nowMs as Number) as Boolean {
+    var armedMs = _cancelArmedMs;
+    return armedMs != null && nowMs - armedMs < CANCEL_CONFIRM_MS;
   }
 
   // Called once a second with the latest readings. Returns the vibration

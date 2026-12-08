@@ -38,10 +38,11 @@ shown on the bottom line instead.
 | **UP**        | +1 min (+5 above 30) | nothing     | stop    |
 | **DOWN**      | −1 min (−5 above 30) | nothing     | stop    |
 | **START**     | start the nap   | nothing          | stop    |
-| **BACK**      | leave the app   | cancel the nap   | stop    |
+| **BACK**      | leave the app   | cancel the nap (press twice) | stop |
 
 START and UP/DOWN do nothing during a nap on purpose: if you lie on the watch
-and press one by accident, your alarm stays on. Use BACK to cancel.
+and press one by accident, your alarm stays on. To cancel, press BACK twice:
+the first press shows **CANCEL?**, the second (within 3 seconds) cancels.
 
 On touchscreen watches, tap to start or stop, swipe up/down to change the
 length, swipe right to go back.

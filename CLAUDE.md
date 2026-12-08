@@ -12,7 +12,8 @@ countdown only once you've actually fallen asleep, then wakes you gently.
 - START begins a nap: heart rate and wrist movement are watched until sleep
   onset is detected, then the countdown runs from the moment of onset
 - a gentle alarm: soft vibration pulses that get stronger, until any button
-- BACK cancels a nap; START deliberately does nothing mid-nap
+- BACK twice (within 3 s) cancels a nap; START deliberately does nothing
+  mid-nap
 - time of day on the screen; the nap length survives leaving the app
 
 Sibling of [SimpScore](https://github.com/zivke/SimpScore): same toolchain,
@@ -73,8 +74,8 @@ the **only** Storage write, as in SimpScore.
   `tick()` asks for (a tone at full strength if the watch has one and tones
   are on).
 - **`source/SimpNapDelegate.mc`** — input. READY: up/down change the nap,
-  START starts, BACK leaves. WAITING/ASLEEP: only BACK (cancel) does
-  anything — lying on the watch must not cancel an alarm. ALARM: any button
+  START starts, BACK leaves. WAITING/ASLEEP: only BACK does anything — the
+  first press arms (`CANCEL?` on screen), a second within 3 s cancels — lying on the watch must not cancel an alarm. ALARM: any button
   dismisses. Touch: `onTap` = START; swipes map to up/down/back.
 - **`source/SimpNapView.mc`** — one screen drawn in code (no layouts) for
   every shape: black clock band, the sub-screen circle from

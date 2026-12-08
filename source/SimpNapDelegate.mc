@@ -12,13 +12,14 @@ function isTouchScreen() as Boolean {
 //
 //            UP          DOWN        START        BACK
 //   READY    +nap        -nap        start nap    leave app
-//   WAITING  -           -           -            cancel nap
-//   ASLEEP   -           -           -            cancel nap
+//   WAITING  -           -           -            cancel nap (twice)
+//   ASLEEP   -           -           -            cancel nap (twice)
 //   ALARM    dismiss     dismiss     dismiss      dismiss
 //
 // START does nothing mid-nap on purpose: lying on the watch is the likeliest
 // accidental press, and it must not silently cancel the alarm. BACK is the
-// one deliberate way out. Up/down are swallowed mid-nap for the same reason.
+// one deliberate way out, and even it needs a second press within 3 s (see
+// NapLogic.requestCancel). Up/down are swallowed mid-nap for the same reason.
 class SimpNapDelegate extends WatchUi.BehaviorDelegate {
   private var _data as NapData;
   private var _session as NapSession;
@@ -49,10 +50,15 @@ class SimpNapDelegate extends WatchUi.BehaviorDelegate {
   }
 
   function onBack() as Boolean {
-    if (_session.getState() == STATE_READY) {
+    var state = _session.getState();
+    if (state == STATE_READY) {
       return false; // leave the app
     }
-    _session.stop();
+    if (state == STATE_ALARM) {
+      _session.stop();
+    } else {
+      _session.requestCancel();
+    }
     WatchUi.requestUpdate();
     return true;
   }

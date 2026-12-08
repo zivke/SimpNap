@@ -20,7 +20,7 @@ See **[MANUAL.md](MANUAL.md)** for the full user guide.
 | Up            | longer nap      | –            | stop    |
 | Down          | shorter nap     | –            | stop    |
 | Start / Enter | start nap       | –            | stop    |
-| Back          | leave the app   | cancel nap   | stop    |
+| Back          | leave the app   | cancel nap (press twice) | stop |
 
 ## Build & run
 

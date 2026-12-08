@@ -22,8 +22,9 @@ follows [Semantic Versioning](https://semver.org/).
 - Gentle alarm: a soft double vibration every 10 s, ramping from 10% to full
   strength, plus a tone at full strength where available. Any button stops
   it; it stops by itself after 5 minutes.
-- Back cancels a nap in progress. Start, Up and Down do nothing during a nap,
-  so an accidental press can't cancel the alarm.
+- Back twice (within 3 s) cancels a nap in progress; the first press shows
+  "CANCEL?". Start, Up and Down do nothing during a nap, so an accidental
+  press can't cancel the alarm.
 - Sensors switch off once asleep, to save battery.
 - Nap length is remembered between uses.
 - Instinct look (clock band, sub-screen circle) on every shape; inverted

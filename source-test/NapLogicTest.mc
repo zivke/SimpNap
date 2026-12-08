@@ -86,3 +86,17 @@ function restlessSleeperStillGetsAnAlarm(logger as Test.Logger) as Boolean {
   return logic.getState() == STATE_ASLEEP
     && logic.remainingSeconds(MAX_WAIT_SECONDS * 1000) == wakeDelaySeconds(20);
 }
+
+(:test)
+function cancellingNeedsTwoBackPressesWithinThreeSeconds(logger as Test.Logger) as Boolean {
+  var logic = new NapLogic();
+  logic.start(0, 20);
+  // One press arms, and the nap goes on.
+  if (logic.requestCancel(10000)) { return false; }
+  if (!logic.isCancelArmed(12999) || logic.getState() != STATE_WAITING) { return false; }
+  // Too late for the second press: it re-arms instead of cancelling.
+  if (logic.isCancelArmed(13000) || logic.requestCancel(13000)) { return false; }
+  // Second press in time: cancelled.
+  return logic.requestCancel(14000) && logic.getState() == STATE_READY
+    && !logic.isCancelArmed(14000);
+}
