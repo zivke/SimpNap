@@ -114,14 +114,23 @@ class NapSession {
   private function enableSensors() as Void {
     Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE] as Array<Sensor.SensorType>);
     Sensor.enableSensorEvents(method(:onSensor));
+    // Throws if the watch rejects the options (sample rate) or another
+    // listener is still registered. Never worth crashing a nap over: without
+    // movement data every second reads as still, so detection falls back on
+    // the heart-rate dip and the 10-minute rule, and the 30-minute limit
+    // still guarantees an alarm.
     if (Sensor has :registerSensorDataListener) {
-      Sensor.registerSensorDataListener(method(:onSensorData), {
-        :period => 1,
-        :accelerometer => {
-          :enabled => true,
-          :sampleRate => ACCEL_SAMPLE_RATE,
-        },
-      });
+      try {
+        Sensor.registerSensorDataListener(method(:onSensorData), {
+          :period => 1,
+          :accelerometer => {
+            :enabled => true,
+            :sampleRate => ACCEL_SAMPLE_RATE,
+          },
+        });
+      } catch (e) {
+        // carry on without the accelerometer
+      }
     }
   }
 
