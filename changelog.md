@@ -1,0 +1,28 @@
+# Changelog
+
+All notable user-visible changes to SimpNap. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
+follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+- Ready screen: nap length (10–90 min, default 20) set with Up/Down —
+  1-minute steps to 30, 5-minute steps above — and the time of day.
+- Start begins a nap. Heart rate and wrist movement are watched until sleep
+  onset: 5 minutes still with heart rate dipped below the lying-awake
+  baseline, or 10 minutes still regardless of heart rate. The countdown
+  runs from the start of that window, i.e. from when you most likely fell
+  asleep.
+- Live heart rate while waiting (in the Instinct sub-screen, on the bottom
+  line elsewhere); a running countdown once asleep.
+- Gentle alarm: a soft double vibration every 10 s, ramping from 10% to full
+  strength, plus a tone at full strength where available. Any button stops
+  it; it stops by itself after 5 minutes.
+- Back cancels a nap in progress. Start, Up and Down do nothing during a nap,
+  so an accidental press can't cancel the alarm.
+- Sensors switch off once asleep, to save battery.
+- Nap length is remembered between uses.
+- Instinct look (clock band, sub-screen circle) on every shape; inverted
+  colours on AMOLED watches; hands parked on hybrid watches.
+- Same ~100 supported watches as SimpScore.

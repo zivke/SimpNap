@@ -1,0 +1,26 @@
+<strings xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:noNamespaceSchemaLocation="https://developer.garmin.com/downloads/connect-iq/resources.xsd">
+    <string id="AppName">SimpNap</string>
+
+    <!-- Captions above the big number, one per state. Kept short: on the
+         Instinct they sit just under the sub-screen circle. -->
+    <string id="label_nap">NAP</string>
+    <string id="label_waiting">WAITING</string>
+    <string id="label_asleep">ASLEEP</string>
+
+    <!-- Unit under the nap length on the ready screen. -->
+    <string id="label_min">min</string>
+
+    <!-- Live heart rate while waiting for sleep: in the sub-screen on the
+         Instinct, "62 bpm" on the bottom line elsewhere. hr_none = no
+         reading yet. -->
+    <string id="label_bpm">bpm</string>
+    <string id="hr_none">--</string>
+
+    <!-- In the sub-screen while asleep and counting down. -->
+    <string id="label_zz">Zz</string>
+
+    <!-- Alarm screen. -->
+    <string id="label_wake_up">WAKE UP</string>
+    <string id="label_any_button">any button</string>
+</strings>
