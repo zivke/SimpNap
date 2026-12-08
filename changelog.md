@@ -22,7 +22,7 @@ follows [Semantic Versioning](https://semver.org/).
   frozen countdown.
 - Live heart rate while waiting (in the Instinct sub-screen, on the bottom
   line elsewhere); a running countdown once asleep.
-- Gentle alarm: a soft double vibration every 10 s, ramping from 10% to full
+- Gentle alarm: a soft double vibration every 10 s, ramping from 30% to full
   strength, plus a tone at full strength where available. Any button stops
   it; it stops by itself after 5 minutes.
 - Back twice (within 3 s) cancels a nap in progress; the first press shows

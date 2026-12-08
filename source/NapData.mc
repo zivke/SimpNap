@@ -49,7 +49,8 @@ const ALARM_PULSE_SECONDS = 10;
 const ALARM_MAX_SECONDS = 300;
 
 function alarmStrength(pulse as Number) as Number {
-  var steps = [10, 25, 50, 75, 100] as Array<Number>;
+  // Starts at 30%: a 10% buzz barely registers on an Instinct even awake.
+  var steps = [30, 50, 75, 100] as Array<Number>;
   return pulse < steps.size() ? steps[pulse] : 100;
 }
 

@@ -30,7 +30,7 @@
   keeps ticking with the screen idle.
 - Check heart rate actually arrives through `Sensor.Info.heartRate` in a
   watch app on the Instinct 2 (enabled as `SENSOR_ONBOARD_HEARTRATE`).
-- Feel the alarm ramp (10/25/50/75/100%): is 10% noticeable at all? Is the
+- Feel the alarm ramp (30/50/75/100%): is 30% noticeable but soft? Is the
   ramp gentle enough?
 - Check the sub-screen circle position via `getSubscreen()` matches
   SimpScore's hand-tuned (144, 31) r35 on the Instinct 2.

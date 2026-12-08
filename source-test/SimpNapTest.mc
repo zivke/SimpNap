@@ -117,7 +117,8 @@ function formatMinSecPadsSeconds(logger as Test.Logger) as Boolean {
 
 (:test)
 function alarmRampsUpThenHolds(logger as Test.Logger) as Boolean {
-  return alarmStrength(0) == 10 && alarmStrength(4) == 100 && alarmStrength(30) == 100;
+  return alarmStrength(0) == 30 && alarmStrength(1) == 50
+    && alarmStrength(3) == 100 && alarmStrength(30) == 100;
 }
 
 (:test)
