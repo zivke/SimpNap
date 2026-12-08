@@ -4,13 +4,17 @@ import Toybox.Test;
 // Unit tests for NapLogic, the nap state machine. Time is a made-up
 // millisecond counter; STILL / feed() come from SimpNapTest.mc.
 
-// Ticks `logic` once a second for `seconds` seconds, still and without heart
-// rate, starting the second after `fromS`. Returns the number of vibration
-// pulses fired.
+// Ticks `logic` once a second for `seconds` seconds without heart rate,
+// starting the second after `fromS`. Still unless `movement` is given.
+// Returns the number of vibration pulses fired.
 function runNap(logic as NapLogic, fromS as Number, seconds as Number) as Number {
+  return runNapMoving(logic, fromS, seconds, STILL);
+}
+
+function runNapMoving(logic as NapLogic, fromS as Number, seconds as Number, movement as Number) as Number {
   var pulses = 0;
   for (var i = 1; i <= seconds; i++) {
-    if (logic.tick((fromS + i) * 1000, STILL, null) > 0) {
+    if (logic.tick((fromS + i) * 1000, movement, null) > 0) {
       pulses += 1;
     }
   }
@@ -69,4 +73,16 @@ function stopAlwaysReturnsToReady(logger as Test.Logger) as Boolean {
   if (logic.getState() != STATE_READY) { return false; }
   // A stopped nap ignores ticks.
   return runNap(logic, 30, 1200) == 0 && logic.getState() == STATE_READY;
+}
+
+(:test)
+function restlessSleeperStillGetsAnAlarm(logger as Test.Logger) as Boolean {
+  var logic = new NapLogic();
+  logic.start(0, 20);
+  // Moving the whole time: the detector never fires.
+  runNapMoving(logic, 0, MAX_WAIT_SECONDS - 1, MOVING);
+  if (logic.getState() != STATE_WAITING) { return false; }
+  runNapMoving(logic, MAX_WAIT_SECONDS - 1, 1, MOVING);
+  return logic.getState() == STATE_ASLEEP
+    && logic.remainingSeconds(MAX_WAIT_SECONDS * 1000) == wakeDelaySeconds(20);
 }

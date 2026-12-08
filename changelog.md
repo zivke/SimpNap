@@ -14,6 +14,9 @@ follows [Semantic Versioning](https://semver.org/).
   baseline, or 10 minutes still regardless of heart rate. The countdown
   runs from the start of that window, i.e. from when you most likely fell
   asleep.
+- Safety net: if no sleep is detected within 30 minutes of Start, the
+  countdown starts anyway, so a restless sleeper the watch misses still gets
+  an alarm instead of sleeping on for hours.
 - Live heart rate while waiting (in the Instinct sub-screen, on the bottom
   line elsewhere); a running countdown once asleep.
 - Gentle alarm: a soft double vibration every 10 s, ramping from 10% to full

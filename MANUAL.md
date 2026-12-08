@@ -84,8 +84,9 @@ setting is remembered.
 - Keep SimpNap open during the nap. Leaving the app ends the nap.
 - Wear the watch snugly; a loose watch reads heart rate badly (it then falls
   back on the 10-minute stillness rule).
-- If you can't fall asleep, nothing happens — the countdown never starts.
-  Press BACK to give up.
+- If no sleep is detected within **30 minutes** of pressing START, the
+  countdown starts anyway — so a restless sleeper the watch misses still
+  gets woken up. If you can't fall asleep at all, press BACK to give up.
 - It's an estimate from a wrist sensor, made for napping, not a medical
   device.
 

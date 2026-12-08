@@ -17,10 +17,18 @@ enum NapState {
   STATE_ALARM,
 }
 
+// Safety net: if sleep still hasn't been detected this long after START,
+// start the countdown anyway. Without it, a restless sleeper who never lies
+// still for long enough would never get an alarm at all and could sleep for
+// hours. The usual onset backdate still applies (whoever is still lying
+// there half an hour later has very likely dozed for at least that long).
+const MAX_WAIT_SECONDS = 1800;
+
 class NapLogic {
   private var _state as NapState = STATE_READY;
   private var _detector as SleepDetector;
   private var _napMinutes as Number = 0;
+  private var _startMs as Number = 0;
   private var _wakeAtMs as Number = 0;
   private var _alarmSeconds as Number = 0;
 
@@ -35,6 +43,7 @@ class NapLogic {
   function start(nowMs as Number, napMinutes as Number) as Void {
     _detector = new SleepDetector();
     _napMinutes = napMinutes;
+    _startMs = nowMs;
     _state = STATE_WAITING;
   }
 
@@ -46,7 +55,10 @@ class NapLogic {
   // Called once a second with the latest readings. Returns the vibration
   // strength to pulse right now, 0 for none.
   function tick(nowMs as Number, movement as Number, heartRate as Number?) as Number {
-    if (_state == STATE_WAITING && _detector.addSecond(movement, heartRate)) {
+    if (_state == STATE_WAITING && (
+      _detector.addSecond(movement, heartRate)
+        || nowMs - _startMs >= MAX_WAIT_SECONDS * 1000
+    )) {
       _wakeAtMs = nowMs + wakeDelaySeconds(_napMinutes) * 1000;
       _state = STATE_ASLEEP;
     }

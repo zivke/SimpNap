@@ -59,7 +59,9 @@ the **only** Storage write, as in SimpScore.
 - **`source/NapLogic.mc`** — the pure state machine `STATE_READY → WAITING
   → ASLEEP → ALARM` (module-level `NapState` enum). Time arrives as a
   millisecond-counter argument and sensor readings as plain numbers, so
-  `source-test` drives whole naps without a timer or sensors. `tick()`
+  `source-test` drives whole naps without a timer or sensors. If sleep isn't
+  detected within `MAX_WAIT_SECONDS` (30 min) of START, the countdown starts
+  anyway, so a restless sleeper can't oversleep for hours. `tick()`
   returns the vibration strength to fire (0 = none). The alarm pulses every
   10 s, ramping up, and gives up after 5 min (`alarmFinished()`; the screen
   stays on WAKE UP).
