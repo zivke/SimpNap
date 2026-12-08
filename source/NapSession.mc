@@ -9,42 +9,27 @@ import Toybox.WatchUi;
 // movement and every supported watch offers it.
 const ACCEL_SAMPLE_RATE = 10;
 
-// One nap, start to finish:
-//
-//   READY --start--> WAITING --sleep detected--> ASLEEP --countdown 0--> ALARM
-//     ^                 |                          |                       |
-//     +----- back ------+---------- back ----------+------ any button -----+
-//
-// Owns the only 1-second timer and all sensor access. Sensors run only while
-// WAITING: once asleep, the countdown needs nothing but the clock, so the
-// heart-rate and accelerometer are switched off to save battery.
-enum NapState {
-  STATE_READY,
-  STATE_WAITING,
-  STATE_ASLEEP,
-  STATE_ALARM,
-}
-
+// Hardware wrapper around NapLogic (the state machine, see NapLogic.mc).
+// Owns the only 1-second timer, all sensor access and the vibration motor.
+// Sensors run only while WAITING: once asleep, the countdown needs nothing
+// but the clock, so the heart-rate and accelerometer are switched off to
+// save battery.
 class NapSession {
   private var _data as NapData;
-  private var _state as NapState = STATE_READY;
-  private var _detector as SleepDetector;
+  private var _logic as NapLogic;
   private var _timer as Timer.Timer? = null;
 
   private var _heartRate as Number? = null;
   private var _movement as Number = 0;            // max since last tick
   private var _lastAccel as Array<Number>? = null; // previous batch's mean x/y/z
 
-  private var _wakeAtMs as Number = 0;            // System.getTimer() deadline
-  private var _alarmSeconds as Number = 0;
-
   function initialize(data as NapData) {
     _data = data;
-    _detector = new SleepDetector();
+    _logic = new NapLogic();
   }
 
   function getState() as NapState {
-    return _state;
+    return _logic.getState();
   }
 
   function getHeartRate() as Number? {
@@ -53,53 +38,41 @@ class NapSession {
 
   // Seconds left until the alarm while ASLEEP.
   function getRemainingSeconds() as Number {
-    var ms = _wakeAtMs - System.getTimer();
-    return ms <= 0 ? 0 : (ms + 999) / 1000;
+    return _logic.remainingSeconds(System.getTimer());
   }
 
   function start() as Void {
-    _detector = new SleepDetector();
     _heartRate = null;
     _movement = 0;
     _lastAccel = null;
+    _logic.start(System.getTimer(), _data.getNapMinutes());
     enableSensors();
     startTimer();
-    _state = STATE_WAITING;
   }
 
   // Back out of a nap, or dismiss the alarm. Always lands on READY.
   function stop() as Void {
     disableSensors();
     stopTimer();
-    _state = STATE_READY;
+    _logic.stop();
   }
 
   function onTick() as Void {
-    if (_state == STATE_WAITING) {
-      var movement = _movement;
-      _movement = 0;
-      if (_detector.addSecond(movement, _heartRate)) {
-        disableSensors();
-        _wakeAtMs = System.getTimer() + wakeDelaySeconds(_data.getNapMinutes()) * 1000;
-        _state = STATE_ASLEEP;
-      }
-    }
+    var wasWaiting = _logic.getState() == STATE_WAITING;
+    var movement = _movement;
+    _movement = 0;
 
-    // Not an else-if: a zero wake delay goes straight to the alarm.
-    if (_state == STATE_ASLEEP && System.getTimer() >= _wakeAtMs) {
-      _alarmSeconds = 0;
-      _state = STATE_ALARM;
-    }
+    var strength = _logic.tick(System.getTimer(), movement, _heartRate);
 
-    if (_state == STATE_ALARM) {
-      if (_alarmSeconds % ALARM_PULSE_SECONDS == 0) {
-        pulse(alarmStrength(_alarmSeconds / ALARM_PULSE_SECONDS));
-      }
-      _alarmSeconds += 1;
-      if (_alarmSeconds >= ALARM_MAX_SECONDS) {
-        // Give up buzzing (battery), but stay on the WAKE UP screen.
-        stopTimer();
-      }
+    if (wasWaiting && _logic.getState() != STATE_WAITING) {
+      disableSensors();
+    }
+    if (strength > 0) {
+      pulse(strength);
+    }
+    if (_logic.alarmFinished()) {
+      // Give up buzzing (battery), but stay on the WAKE UP screen.
+      stopTimer();
     }
 
     WatchUi.requestUpdate();

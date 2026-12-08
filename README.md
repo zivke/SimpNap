@@ -42,8 +42,9 @@ Target another device with `make run DEVICE=fenix7` (download it first with
 
 ## Tests
 
-`source-test/` holds unit tests for the sleep detector and the pure helpers
-(nap-length steps, wake delay, alarm ramp, movement score). They compile via
+`source-test/` holds unit tests for the sleep detector, the nap state machine
+(whole naps on a simulated clock) and the pure helpers (nap-length steps,
+wake delay, alarm ramp, movement score). They compile via
 `monkey-test.jungle` and run in the simulator: `make test`.
 
 ## Layout

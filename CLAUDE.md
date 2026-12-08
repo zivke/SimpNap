@@ -56,15 +56,20 @@ the **only** Storage write, as in SimpScore.
   by session, view and tests: `napStep` (1-min steps to 30, then 5-min,
   clamped 10–90), `wakeDelaySeconds`, `formatMinSec`, `alarmStrength`,
   `meanOf`, `accelMovement`.
-- **`source/NapSession.mc`** — the state machine `STATE_READY → WAITING →
-  ASLEEP → ALARM` (module-level `NapState` enum). Owns the single 1-second
-  `Timer` and all sensor access: `Sensor.setEnabledSensors` +
-  `enableSensorEvents` for HR, `registerSensorDataListener` (10 Hz, 1-s
+- **`source/NapLogic.mc`** — the pure state machine `STATE_READY → WAITING
+  → ASLEEP → ALARM` (module-level `NapState` enum). Time arrives as a
+  millisecond-counter argument and sensor readings as plain numbers, so
+  `source-test` drives whole naps without a timer or sensors. `tick()`
+  returns the vibration strength to fire (0 = none). The alarm pulses every
+  10 s, ramping up, and gives up after 5 min (`alarmFinished()`; the screen
+  stays on WAKE UP).
+- **`source/NapSession.mc`** — thin hardware wrapper around `NapLogic`. Owns
+  the single 1-second `Timer` and all sensor access: `Sensor.setEnabledSensors`
+  + `enableSensorEvents` for HR, `registerSensorDataListener` (10 Hz, 1-s
   batches) for the accelerometer. Sensors run **only** while WAITING; once
-  asleep the countdown is a `System.getTimer()` deadline, so drift-free and
-  sensor-free. The alarm pulses every 10 s, ramping 10→100%, a tone at full
-  strength if the watch has one and tones are on, and stops buzzing after
-  5 min (the screen stays on WAKE UP).
+  asleep the countdown is a `System.getTimer()` deadline. Fires the pulses
+  `tick()` asks for (a tone at full strength if the watch has one and tones
+  are on).
 - **`source/SimpNapDelegate.mc`** — input. READY: up/down change the nap,
   START starts, BACK leaves. WAITING/ASLEEP: only BACK (cancel) does
   anything — lying on the watch must not cancel an alarm. ALARM: any button
@@ -94,8 +99,8 @@ the **only** Storage write, as in SimpScore.
 - Two-space indent (`.editorconfig`).
 - Update `changelog.md` (Keep a Changelog) for any user-visible change;
   update `README.md`'s device list when products change.
-- `SleepDetector` and the `NapData.mc` helpers stay free of Sensor / WatchUi
-  / Storage so the tests stay isolated. Add a `(:test)` case in
-  `source-test/SimpNapTest.mc` when you change detection, stepping, timing or
-  alarm rules.
+- `SleepDetector`, `NapLogic` and the `NapData.mc` helpers stay free of
+  Sensor / WatchUi / Timer / Storage so the tests stay isolated; hardware
+  belongs in `NapSession`. Add a `(:test)` case in `source-test/` when you
+  change detection, stepping, timing or alarm rules.
 - Don't add per-action Storage writes (see SimpScore's input-lag lesson).

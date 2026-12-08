@@ -1,0 +1,81 @@
+import Toybox.Lang;
+
+// One nap, start to finish:
+//
+//   READY --start--> WAITING --sleep detected--> ASLEEP --countdown 0--> ALARM
+//     ^                 |                          |                       |
+//     +----- back ------+---------- back ----------+------ any button -----+
+//
+// Pure state machine: time comes in as a millisecond counter argument
+// (System.getTimer() in the app, made-up numbers in source-test), sensor
+// readings as plain numbers. NapSession wraps it with the real timer,
+// sensors and vibration motor.
+enum NapState {
+  STATE_READY,
+  STATE_WAITING,
+  STATE_ASLEEP,
+  STATE_ALARM,
+}
+
+class NapLogic {
+  private var _state as NapState = STATE_READY;
+  private var _detector as SleepDetector;
+  private var _napMinutes as Number = 0;
+  private var _wakeAtMs as Number = 0;
+  private var _alarmSeconds as Number = 0;
+
+  function initialize() {
+    _detector = new SleepDetector();
+  }
+
+  function getState() as NapState {
+    return _state;
+  }
+
+  function start(nowMs as Number, napMinutes as Number) as Void {
+    _detector = new SleepDetector();
+    _napMinutes = napMinutes;
+    _state = STATE_WAITING;
+  }
+
+  // Cancel a nap, or dismiss the alarm.
+  function stop() as Void {
+    _state = STATE_READY;
+  }
+
+  // Called once a second with the latest readings. Returns the vibration
+  // strength to pulse right now, 0 for none.
+  function tick(nowMs as Number, movement as Number, heartRate as Number?) as Number {
+    if (_state == STATE_WAITING && _detector.addSecond(movement, heartRate)) {
+      _wakeAtMs = nowMs + wakeDelaySeconds(_napMinutes) * 1000;
+      _state = STATE_ASLEEP;
+    }
+
+    // Not an else-if: a zero wake delay goes straight to the alarm.
+    if (_state == STATE_ASLEEP && nowMs >= _wakeAtMs) {
+      _alarmSeconds = 0;
+      _state = STATE_ALARM;
+    }
+
+    var strength = 0;
+    if (_state == STATE_ALARM && _alarmSeconds < ALARM_MAX_SECONDS) {
+      if (_alarmSeconds % ALARM_PULSE_SECONDS == 0) {
+        strength = alarmStrength(_alarmSeconds / ALARM_PULSE_SECONDS);
+      }
+      _alarmSeconds += 1;
+    }
+    return strength;
+  }
+
+  // Seconds left until the alarm while ASLEEP.
+  function remainingSeconds(nowMs as Number) as Number {
+    var ms = _wakeAtMs - nowMs;
+    return ms <= 0 ? 0 : (ms + 999) / 1000;
+  }
+
+  // The alarm has buzzed for ALARM_MAX_SECONDS and given up (the screen
+  // stays on WAKE UP until dismissed).
+  function alarmFinished() as Boolean {
+    return _state == STATE_ALARM && _alarmSeconds >= ALARM_MAX_SECONDS;
+  }
+}
