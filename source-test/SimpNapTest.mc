@@ -109,10 +109,10 @@ function wakeDelaySubtractsTheOnsetBackdate(logger as Test.Logger) as Boolean {
 }
 
 (:test)
-function formatMinSecPadsSeconds(logger as Test.Logger) as Boolean {
-  return formatMinSec(1205).equals("20:05")
-    && formatMinSec(59).equals("0:59")
-    && formatMinSec(-3).equals("0:00");
+function minutesLeftRoundsUp(logger as Test.Logger) as Boolean {
+  return minutesLeft(900) == 15 && minutesLeft(841) == 15
+    && minutesLeft(840) == 14 && minutesLeft(1) == 1
+    && minutesLeft(0) == 0 && minutesLeft(-3) == 0;
 }
 
 (:test)

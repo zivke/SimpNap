@@ -21,7 +21,8 @@ follows [Semantic Versioning](https://semver.org/).
 - While waiting for sleep the screen shows the nap length ("20 min"), not a
   frozen countdown.
 - Live heart rate while waiting (in the Instinct sub-screen, on the bottom
-  line elsewhere); a running countdown once asleep.
+  line elsewhere); once asleep, a countdown of whole minutes left, redrawn
+  once a minute to save battery.
 - Gentle alarm: a soft double vibration every 10 s, ramping from 30% to full
   strength, plus a tone at full strength where available. Any button stops
   it; it stops by itself after 5 minutes.

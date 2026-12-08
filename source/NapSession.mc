@@ -22,6 +22,7 @@ class NapSession {
   private var _heartRate as Number? = null;
   private var _movement as Number = 0;            // max since last tick
   private var _lastAccel as Array<Number>? = null; // previous batch's mean x/y/z
+  private var _shownKey as Number = -1;           // see screenKey()
 
   function initialize(data as NapData) {
     _data = data;
@@ -91,7 +92,29 @@ class NapSession {
       stopTimer();
     }
 
-    WatchUi.requestUpdate();
+    // Redraw only when the nap's part of the screen changed: once a minute
+    // while asleep, instead of every second for up to an hour and a half.
+    var key = screenKey();
+    if (key != _shownKey) {
+      _shownKey = key;
+      WatchUi.requestUpdate();
+    }
+  }
+
+  // Everything the view draws from the session, packed into one number:
+  // state, the CANCEL? hint, and the one live value per state (heart rate
+  // while waiting, minutes left while asleep). The clock band is the view's
+  // own business (SimpNapView.scheduleClockTick).
+  private function screenKey() as Number {
+    var state = _logic.getState();
+    var value = 0;
+    if (state == STATE_WAITING) {
+      var hr = _heartRate;
+      value = (hr == null) ? 0 : hr;
+    } else if (state == STATE_ASLEEP) {
+      value = minutesLeft(getRemainingSeconds());
+    }
+    return (state as Number) * 100000 + (isCancelArmed() ? 10000 : 0) + value;
   }
 
   // Heart rate, about once a second.

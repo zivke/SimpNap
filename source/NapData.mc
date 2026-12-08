@@ -36,10 +36,11 @@ function wakeDelaySeconds(napMinutes as Number) as Number {
   return delay < 0 ? 0 : delay;
 }
 
-// "m:ss" — the countdown text.
-function formatMinSec(seconds as Number) as String {
-  var s = seconds < 0 ? 0 : seconds;
-  return (s / 60).toString() + ":" + (s % 60).format("%02d");
+// Whole minutes left, rounded up: the countdown shows "15" from 15:00 down
+// to 14:01, and "1" for the last minute. Whole minutes mean one redraw a
+// minute instead of sixty while you sleep.
+function minutesLeft(seconds as Number) as Number {
+  return seconds <= 0 ? 0 : (seconds + 59) / 60;
 }
 
 // Gentle wake-up: one soft double pulse every ALARM_PULSE_SECONDS, getting

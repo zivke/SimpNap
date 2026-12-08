@@ -86,7 +86,11 @@ the **only** Storage write, as in SimpScore.
 - **`source/SimpNapView.mc`** — one screen drawn in code (no layouts) for
   every shape: black clock band, the sub-screen circle from
   `WatchUi.getSubscreen()` filled black, caption + big number. Sub-screen
-  shows a start arrow (READY), live HR (WAITING), `Zz` (ASLEEP). Without a
+  shows a start arrow (READY), live HR (WAITING), `Zz` (ASLEEP). The big
+  number is always whole minutes (`minutesLeft()` rounds up while asleep).
+  Redraws are rationed for battery: the clock band once a minute
+  (`scheduleClockTick`, aligned to the minute change), the rest only when
+  `NapSession.screenKey()` changes. Without a
   sub-screen, HR goes on the bottom line. AMOLED (`requiresBurnInProtection`)
   gets inverted colours. Hybrids (`has :setClockHandPosition`) park their
   hands and drop the big text below the hand hub, as in SimpScore.

@@ -16,7 +16,7 @@ function subscreen() as Graphics.BoundingBox? {
 //
 //   READY     NAP / 20 / min          sub-screen: start arrow (next to START)
 //   WAITING   WAITING / 20 / min      sub-screen: live heart rate
-//   ASLEEP    ASLEEP / 14:32 (counts down)   sub-screen: Zz
+//   ASLEEP    ASLEEP / 15 / min (minutes left)   sub-screen: Zz
 //   ALARM     WAKE UP / any button
 //
 // After one BACK press during a nap the caption reads CANCEL? and the
@@ -37,11 +37,11 @@ class SimpNapView extends WatchUi.View {
   }
 
   function onShow() as Void {
-    // Keeps the clock current on the ready screen; the session's own
-    // 1-second timer redraws during a nap.
-    var timer = new Timer.Timer();
-    timer.start(method(:onClockTick), 20000, true);
-    _clockTimer = timer;
+    // Redraws for the clock band, once a minute right after the minute
+    // turns. NapSession redraws on its own whenever the nap's part of the
+    // screen changes.
+    _clockTimer = new Timer.Timer();
+    scheduleClockTick();
 
     // Hybrid analog-digital watches (Instinct Crossover and siblings): park
     // the physical hands while the app is up (same as SimpScore).
@@ -63,6 +63,17 @@ class SimpNapView extends WatchUi.View {
 
   function onClockTick() as Void {
     WatchUi.requestUpdate();
+    scheduleClockTick();
+  }
+
+  // One-shot, re-armed each time: lands just after the next minute change
+  // so the clock is never more than a moment stale, at one redraw a minute.
+  private function scheduleClockTick() as Void {
+    var timer = _clockTimer;
+    if (timer != null) {
+      var sec = System.getClockTime().sec;
+      timer.start(method(:onClockTick), (60 - sec) * 1000 + 100, false);
+    }
   }
 
   function onUpdate(dc as Dc) as Void {
@@ -133,7 +144,9 @@ class SimpNapView extends WatchUi.View {
       }
     } else if (state == STATE_ASLEEP) {
       caption = str(Rez.Strings.label_asleep);
-      main = formatMinSec(_session.getRemainingSeconds());
+      main = minutesLeft(_session.getRemainingSeconds()).toString();
+      mainFont = Graphics.FONT_NUMBER_THAI_HOT;
+      foot = str(Rez.Strings.label_min);
       subText = str(Rez.Strings.label_zz);
     } else {
       main = str(Rez.Strings.label_wake_up);
