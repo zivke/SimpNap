@@ -112,7 +112,13 @@ class NapSession {
   }
 
   private function enableSensors() as Void {
-    Sensor.setEnabledSensors([Sensor.SENSOR_HEARTRATE] as Array<Sensor.SensorType>);
+    // SENSOR_ONBOARD_HEARTRATE is the wrist sensor (API 3.2.0, this app's
+    // minimum). SENSOR_HEARTRATE is the external ANT+/Bluetooth strap: kept
+    // so a paired strap works too, but not relied on for the wrist reading.
+    Sensor.setEnabledSensors([
+      Sensor.SENSOR_ONBOARD_HEARTRATE,
+      Sensor.SENSOR_HEARTRATE,
+    ] as Array<Sensor.SensorType>);
     Sensor.enableSensorEvents(method(:onSensor));
     // Throws if the watch rejects the options (sample rate) or another
     // listener is still registered. Never worth crashing a nap over: without

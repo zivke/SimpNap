@@ -68,7 +68,8 @@ the **only** Storage write, as in SimpScore.
   stays on WAKE UP).
 - **`source/NapSession.mc`** — thin hardware wrapper around `NapLogic`. Owns
   the single 1-second `Timer` and all sensor access: `Sensor.setEnabledSensors`
-  + `enableSensorEvents` for HR, `registerSensorDataListener` (10 Hz, 1-s
+  (`SENSOR_ONBOARD_HEARTRATE` = wrist, plus `SENSOR_HEARTRATE` = external
+  strap) + `enableSensorEvents` for HR, `registerSensorDataListener` (10 Hz, 1-s
   batches) for the accelerometer. Sensors run **only** while WAITING; once
   asleep the countdown is a `System.getTimer()` deadline. Fires the pulses
   `tick()` asks for (a tone at full strength if the watch has one and tones

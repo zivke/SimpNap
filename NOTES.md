@@ -2,9 +2,13 @@
 
 ## Needs real hardware (Instinct 2)
 
-- **Not yet compiled.** Written without the SDK at hand: first `make build`
-  and `make test` may turn up Strict type-check nits (typed locals, option
-  dictionaries for `registerSensorDataListener`).
+- **Not yet compiled.** Written without the SDK at hand. Checked by hand
+  against the API docs (Attention tones and `vibrate`, Sensor listener
+  options and exceptions, `getSubscreen`, `setClockHandPosition`,
+  DeviceSettings fields), but the first `make build` / `make test` may still
+  turn up Strict type-check nits — most likely the
+  `registerSensorDataListener` options dictionary and the typed locals in
+  `SimpNapView.onUpdate`.
 - **Tune the detector** (`source/SleepDetector.mc`, constants at the top):
   - `MOVEMENT_THRESHOLD` (40 mg) — log per-second movement scores while
     lying still vs. fidgeting, set it between the two.
@@ -14,7 +18,7 @@
   Instinct 2 (no fall-back to the watch face), and that the 1-second timer
   keeps ticking with the screen idle.
 - Check heart rate actually arrives through `Sensor.Info.heartRate` in a
-  watch app on the Instinct 2 (it should with `SENSOR_HEARTRATE` enabled).
+  watch app on the Instinct 2 (enabled as `SENSOR_ONBOARD_HEARTRATE`).
 - Feel the alarm ramp (10/25/50/75/100%): is 10% noticeable at all? Is the
   ramp gentle enough?
 - Check the sub-screen circle position via `getSubscreen()` matches

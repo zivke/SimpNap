@@ -115,8 +115,13 @@ class SimpNapView extends WatchUi.View {
     } else if (state == STATE_WAITING) {
       caption = str(Rez.Strings.label_waiting);
       main = formatMinSec(_data.getNapMinutes() * 60);
+      // Plain ifs rather than a ternary over `hr == null || ...`: Strict
+      // type checking narrows nullables reliably only in if statements.
       var hr = _session.getHeartRate();
-      var hrText = (hr == null || hr <= 0) ? str(Rez.Strings.hr_none) : hr.toString();
+      var hrText = str(Rez.Strings.hr_none);
+      if (hr != null && hr > 0) {
+        hrText = hr.toString();
+      }
       if (sub != null) {
         subText = hrText;
       } else {
