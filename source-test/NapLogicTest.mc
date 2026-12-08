@@ -100,3 +100,19 @@ function cancellingNeedsTwoBackPressesWithinThreeSeconds(logger as Test.Logger) 
   return logic.requestCancel(14000) && logic.getState() == STATE_READY
     && !logic.isCancelArmed(14000);
 }
+
+(:test)
+function countdownSurvivesTimerRollover(logger as Test.Logger) as Boolean {
+  // The millisecond timer wraps to negative 700 s after this nap starts, so
+  // the wake deadline (at 1500 s) is computed past the wrap.
+  var base = 0x7FFFFFFF - 700000;
+  var logic = new NapLogic();
+  logic.start(base, 20);
+  for (var i = 1; i <= 1499; i++) {
+    logic.tick(base + i * 1000, STILL, null);
+    if (i >= 600 && logic.getState() != STATE_ASLEEP) { return false; }
+  }
+  if (logic.remainingSeconds(base + 1499 * 1000) != 1) { return false; }
+  logic.tick(base + 1500 * 1000, STILL, null);
+  return logic.getState() == STATE_ALARM;
+}

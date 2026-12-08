@@ -30,3 +30,8 @@ follows [Semantic Versioning](https://semver.org/).
 - Instinct look (clock band, sub-screen circle) on every shape; inverted
   colours on AMOLED watches; hands parked on hybrid watches.
 - Same ~100 supported watches as SimpScore.
+
+### Fixed
+- The alarm could go off the moment sleep was detected if the watch had been
+  running for about 25 days (its millisecond timer wraps around then); wake
+  times are now compared in a wrap-safe way.

@@ -28,6 +28,15 @@ const MAX_WAIT_SECONDS = 1800;
 // press (lying on the watch) must not silently kill the alarm.
 const CANCEL_CONFIRM_MS = 3000;
 
+// System.getTimer() is a signed 32-bit millisecond counter that wraps to
+// negative after about 24.8 days of uptime, and so can a deadline computed
+// from it. Comparing the two directly (now >= deadline) then fires at once;
+// their difference stays right across the wrap. Every time comparison in
+// this file goes through a difference for that reason.
+function deadlineReached(nowMs as Number, deadlineMs as Number) as Boolean {
+  return nowMs - deadlineMs >= 0;
+}
+
 class NapLogic {
   private var _state as NapState = STATE_READY;
   private var _detector as SleepDetector;
@@ -88,7 +97,7 @@ class NapLogic {
     }
 
     // Not an else-if: a zero wake delay goes straight to the alarm.
-    if (_state == STATE_ASLEEP && nowMs >= _wakeAtMs) {
+    if (_state == STATE_ASLEEP && deadlineReached(nowMs, _wakeAtMs)) {
       _alarmSeconds = 0;
       _state = STATE_ALARM;
     }
