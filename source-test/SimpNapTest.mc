@@ -24,12 +24,23 @@ function feed(detector as SleepDetector, seconds as Number, movement as Number, 
 (:test)
 function stillnessWithHeartRateDipDetectsSleep(logger as Test.Logger) as Boolean {
   var d = new SleepDetector();
-  // 3 min still at 70 bpm: sets the baseline, but no dip yet.
-  if (feed(d, 180, STILL, 70)) { return false; }
-  // Then 64 bpm (6 below, over the 3-bpm dip). At 300 s the 5-min window
-  // is 6 epochs at 70 + 4 at 64: mean 67 (integer), exactly baseline - 3.
+  // 5 min still at 70 bpm: minutes 2-5 set the baseline, no dip yet.
+  if (feed(d, 300, STILL, 70)) { return false; }
+  // Then 64 bpm (6 below, over the 3-bpm dip). At 420 s the 5-min window
+  // is 6 epochs at 70 + 4 at 64: integer mean 67, exactly baseline - 3.
   if (feed(d, 119, STILL, 64)) { return false; }
   return feed(d, 1, STILL, 64) && d.isAsleep();
+}
+
+(:test)
+function restlessStartDoesNotInflateTheBaseline(logger as Test.Logger) as Boolean {
+  var d = new SleepDetector();
+  // 2 min fidgeting with heart rate up at 90, then still at a steady 70.
+  // Only still minutes count toward the baseline, so it's 70 and there is
+  // no dip: detection waits for the full 10 minutes of stillness.
+  feed(d, 120, MOVING, 90);
+  if (feed(d, 599, STILL, 70)) { return false; }
+  return feed(d, 1, STILL, 70);
 }
 
 (:test)

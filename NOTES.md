@@ -12,7 +12,8 @@
 - **Tune the detector** (`source/SleepDetector.mc`, constants at the top):
   - `MOVEMENT_THRESHOLD` (40 mg) — log per-second movement scores while
     lying still vs. fidgeting, set it between the two.
-  - `hrDrop()` (4%, min 3 bpm) and the minutes-1–3 baseline window.
+  - `hrDrop()` (4%, min 3 bpm) and the baseline (first 4 still minutes
+    after minute 1).
   - `CONFIRM_EPOCHS` / `STILL_ONLY_EPOCHS` (5 / 10 min).
 - Check a watch app stays in the foreground for a full 30–90 min nap on the
   Instinct 2 (no fall-back to the watch face), and that the 1-second timer

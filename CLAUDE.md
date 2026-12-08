@@ -49,7 +49,8 @@ the **only** Storage write, as in SimpScore.
 - **`source/SleepDetector.mc`** — pure sleep-onset logic, no Toybox I/O. Fed
   one sample per second (movement score, heart rate or `null`), grouped into
   30-second epochs. Asleep after 5 min of still epochs whose mean HR sits
-  ≥ `hrDrop()` (4%, min 3 bpm) below the minutes-1–3 baseline, or after
+  ≥ `hrDrop()` (4%, min 3 bpm) below the baseline (mean of the first 4 still
+  minutes after minute 1 — still only, so fidgeting can't inflate it), or after
   10 min of still epochs regardless of HR. Onset is back-dated to the start
   of the 5-min window (`ONSET_BACKDATE_SECONDS`). Thresholds are file-level
   constants at the top; they are starting points, see `NOTES.md`.

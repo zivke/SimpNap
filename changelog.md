@@ -11,7 +11,8 @@ follows [Semantic Versioning](https://semver.org/).
   1-minute steps to 30, 5-minute steps above — and the time of day.
 - Start begins a nap. Heart rate and wrist movement are watched until sleep
   onset: 5 minutes still with heart rate dipped below the lying-awake
-  baseline, or 10 minutes still regardless of heart rate. The countdown
+  baseline (taken from the first still minutes only, so fidgeting while
+  settling in can't inflate it), or 10 minutes still regardless of heart rate. The countdown
   runs from the start of that window, i.e. from when you most likely fell
   asleep.
 - Safety net: if no sleep is detected within 30 minutes of Start, the

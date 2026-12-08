@@ -52,8 +52,9 @@ length, swipe right to go back.
 It watches two things:
 
 - **Movement** — awake people fidget; falling asleep, you go still.
-- **Heart rate** — it settles a little lower as you drift off. The first
-  three minutes set your "lying down, still awake" baseline.
+- **Heart rate** — it settles a little lower as you drift off. Your first
+  few minutes of lying still (after the first one) set your "lying down,
+  still awake" baseline.
 
 You're counted as asleep after **5 minutes of stillness with your heart rate
 a few beats below that baseline**, or after **10 minutes of stillness** no

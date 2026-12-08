@@ -10,8 +10,12 @@ import Toybox.Lang;
 //
 // - an epoch is "still" when at most MAX_MOVING_SECONDS of its seconds moved
 //   more than MOVEMENT_THRESHOLD (tolerates a hypnic jerk or a twitch);
-// - the heart-rate baseline is the mean over epochs BASELINE_FIRST_EPOCH ..
-//   BASELINE_LAST_EPOCH (minutes 1-3: lying down, settled, still awake).
+// - the heart-rate baseline is the mean over the first BASELINE_EPOCHS
+//   (4 min) *still* epochs after the first BASELINE_SKIP_EPOCHS (1 min).
+//   Heart rate keeps falling for minutes after lying down even while awake,
+//   and fidgeting pushes it up; a baseline taken from the very first,
+//   possibly restless minutes would sit too high and make relaxed
+//   wakefulness look like a sleep-onset dip.
 //
 // Asleep when either:
 // - the last CONFIRM_EPOCHS (5 min) were all still AND their mean heart rate
@@ -30,8 +34,8 @@ import Toybox.Lang;
 const EPOCH_SECONDS = 30;
 const MOVEMENT_THRESHOLD = 40;   // milli-g, per-second movement score
 const MAX_MOVING_SECONDS = 2;    // per epoch, still counts as still
-const BASELINE_FIRST_EPOCH = 2;  // skip the first minute (settling in)
-const BASELINE_LAST_EPOCH = 5;   // through the end of minute 3
+const BASELINE_SKIP_EPOCHS = 2;  // ignore the first minute (settling in)
+const BASELINE_EPOCHS = 8;       // 4 still minutes make the baseline
 const CONFIRM_EPOCHS = 10;       // 5 min of stillness + HR dip
 const STILL_ONLY_EPOCHS = 20;    // 10 min of stillness alone
 const ONSET_BACKDATE_SECONDS = 300; // CONFIRM_EPOCHS * EPOCH_SECONDS
@@ -91,12 +95,13 @@ class SleepDetector {
   private function closeEpoch() as Void {
     var hr = (_hrCount > 0) ? _hrSum / _hrCount : 0;
 
-    if (_epoch >= BASELINE_FIRST_EPOCH && _epoch <= BASELINE_LAST_EPOCH && hr > 0) {
+    var still = _movingSeconds <= MAX_MOVING_SECONDS;
+    _stillRun = still ? _stillRun + 1 : 0;
+
+    if (still && hr > 0 && _epoch >= BASELINE_SKIP_EPOCHS && _baselineCount < BASELINE_EPOCHS) {
       _baselineSum += hr;
       _baselineCount += 1;
     }
-
-    _stillRun = (_movingSeconds <= MAX_MOVING_SECONDS) ? _stillRun + 1 : 0;
 
     _recentHr.add(hr);
     if (_recentHr.size() > CONFIRM_EPOCHS) {
@@ -116,7 +121,7 @@ class SleepDetector {
     if (_stillRun >= STILL_ONLY_EPOCHS) {
       return true;
     }
-    if (_stillRun < CONFIRM_EPOCHS || _baselineCount == 0) {
+    if (_stillRun < CONFIRM_EPOCHS || _baselineCount < BASELINE_EPOCHS) {
       return false;
     }
 
