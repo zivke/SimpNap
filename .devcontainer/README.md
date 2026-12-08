@@ -53,8 +53,8 @@ the Garmin VS Code extension reads.
 4. `make build && make sim && make run`.
 5. `claude` — browser OAuth once per devcontainer. After that it auto-starts.
 
-`manifest.xml` lists ~100 products. `make all-devices` downloads every one of
-them (many GB) and is only needed before `make package`; day to day use
+`manifest.xml` lists 10 Instinct products. `make all-devices` downloads every one of
+them (several GB) and is only needed before `make package`; day to day use
 `make dev-device` for whatever you're testing on.
 
 ## Volumes

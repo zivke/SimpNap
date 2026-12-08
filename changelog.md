@@ -33,7 +33,8 @@ follows [Semantic Versioning](https://semver.org/).
 - Nap length is remembered between uses.
 - Instinct look (clock band, sub-screen circle) on every shape; inverted
   colours on AMOLED watches; hands parked on hybrid watches.
-- Same ~100 supported watches as SimpScore.
+- Supports the Instinct family (Instinct 2 / 2S / 2X, Instinct 3 AMOLED and
+  Solar, Instinct E, Instinct Crossover and Crossover AMOLED).
 
 ### Fixed
 - The alarm could go off the moment sleep was detected if the watch had been

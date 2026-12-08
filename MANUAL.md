@@ -96,6 +96,6 @@ setting is remembered.
 
 ## Supported watches
 
-Built for the Instinct 2; also most current Garmin watches — the fēnix,
-Forerunner, Instinct, Venu, epix, MARQ, D2, Descent, vívoactive and Approach
-families. See `manifest.xml` for the exact list.
+The Instinct family: Instinct 2 / 2S / 2X, Instinct 3 (AMOLED and Solar),
+Instinct E and Instinct Crossover. More watches may follow once the sleep
+detection is proven on these.

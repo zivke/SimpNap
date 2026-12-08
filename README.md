@@ -5,6 +5,7 @@ lie down. The countdown only starts once the watch sees you've **actually
 fallen asleep**, then it wakes you gently.
 
 - one setting: nap length, 10–90 min (up/down on the main screen)
+- made for the Instinct family
 - sleep onset from heart rate + wrist movement, counted from when you dozed
   off — not from when you pressed START
 - gentle wake-up: soft vibration pulses that slowly get stronger
@@ -54,16 +55,18 @@ wake delay, alarm ramp, movement score). They compile via
 | `source/`                | app code                                              |
 | `source-test/`           | unit tests (test build only)                          |
 | `resources/`             | strings and the launcher icon (the screen is drawn in code) |
-| `manifest.xml`           | product list (~100 devices), `Sensor` permission      |
+| `manifest.xml`           | product list (Instinct family), `Sensor` permission   |
 | `monkey.jungle` / `monkey-test.jungle` | app build / test build                  |
 
 All user-visible text lives in `resources/strings/strings.xml`.
 
 ## Supported devices
 
-Built for the **Instinct 2**, and the same ~100 Garmin watches as SimpScore —
-fēnix, Forerunner, Instinct, Venu, epix, MARQ, D2, Descent, vívoactive and
-Approach families. The full list is `manifest.xml`'s `iq:products`.
+The **Instinct** family only, for now: Instinct 2 / 2S / 2X, Instinct 3
+(AMOLED and Solar), Instinct E and Instinct Crossover (incl. AMOLED). Sleep
+detection depends on each watch's sensors far more than a scoreboard's layout
+does, so other watches get added once it's proven on these. The full list is
+`manifest.xml`'s `iq:products`.
 
 ## Not a medical device
 

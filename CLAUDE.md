@@ -18,7 +18,8 @@ countdown only once you've actually fallen asleep, then wakes you gently.
 - time of day on the screen; the nap length survives leaving the app
 
 Sibling of [SimpScore](https://github.com/zivke/SimpScore): same toolchain,
-devcontainer, conventions, Instinct-first look and device list.
+devcontainer, conventions and Instinct-first look; a narrower device list
+(see below).
 
 ## Build & run
 
@@ -100,10 +101,14 @@ the **only** Storage write, as in SimpScore.
 - `resources/strings/strings.xml` — **all** user-visible text.
 - `resources/drawables/` — the launcher icon (62 px, white on transparent,
   `dithering="none"`).
-- `manifest.xml` — same ~100 products as SimpScore, plus the `Sensor`
-  permission. **Never change its `id`** (`4eb2bf19-…`) once published.
-- Primary target is the **instinct2**; check other shapes with
-  `make build DEVICE=<id>` and a sim screenshot.
+- `manifest.xml` — the **Instinct family only** (10 products), plus the
+  `Sensor` permission. Deliberately narrower than SimpScore's ~100: sensor
+  behaviour (HR lock, accelerometer rates, staying in the foreground) varies
+  per device, so widen only after the detector is tuned on hardware. The
+  touch, rectangle and round-screen code paths stay in for that day. **Never change its `id`** (`4eb2bf19-…`) once published.
+- Primary target is the **instinct2**; check the others with
+  `make build DEVICE=<id>` and a sim screenshot (sub-screen position,
+  AMOLED inversion on instinct3amoled*, parked hands on instinctcrossover*).
 
 ## Conventions
 
