@@ -75,6 +75,9 @@ the **only** Storage write, as in SimpScore.
   asleep the countdown is a `System.getTimer()` deadline. Fires the pulses
   `tick()` asks for (a tone at full strength if the watch has one and tones
   are on).
+- **`source/NapLog.mc`** — `napLog()`, a CSV tuning log (epoch stats, state
+  changes) via `System.println`, in `(:debug)` builds only; the `(:release)`
+  variant is empty. `NOTES.md` explains collecting it from a real watch.
 - **`source/SimpNapDelegate.mc`** — input. READY: up/down change the nap,
   START starts, BACK leaves. WAITING/ASLEEP: only BACK does anything — the
   first press arms (`CANCEL?` on screen), a second within 3 s cancels — lying on the watch must not cancel an alarm. ALARM: any button

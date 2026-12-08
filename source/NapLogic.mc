@@ -60,10 +60,14 @@ class NapLogic {
     _startMs = nowMs;
     _cancelArmedMs = null;
     _state = STATE_WAITING;
+    napLog("start," + napMinutes.toString());
   }
 
   // Cancel a nap, or dismiss the alarm.
   function stop() as Void {
+    if (_state != STATE_READY) {
+      napLog("stop");
+    }
     _cancelArmedMs = null;
     _state = STATE_READY;
   }
@@ -88,18 +92,20 @@ class NapLogic {
   // Called once a second with the latest readings. Returns the vibration
   // strength to pulse right now, 0 for none.
   function tick(nowMs as Number, movement as Number, heartRate as Number?) as Number {
-    if (_state == STATE_WAITING && (
-      _detector.addSecond(movement, heartRate)
-        || nowMs - _startMs >= MAX_WAIT_SECONDS * 1000
-    )) {
-      _wakeAtMs = nowMs + wakeDelaySeconds(_napMinutes) * 1000;
-      _state = STATE_ASLEEP;
+    if (_state == STATE_WAITING) {
+      var detected = _detector.addSecond(movement, heartRate);
+      if (detected || nowMs - _startMs >= MAX_WAIT_SECONDS * 1000) {
+        _wakeAtMs = nowMs + wakeDelaySeconds(_napMinutes) * 1000;
+        _state = STATE_ASLEEP;
+        napLog(detected ? "asleep,detector" : "asleep,timeout");
+      }
     }
 
     // Not an else-if: a zero wake delay goes straight to the alarm.
     if (_state == STATE_ASLEEP && deadlineReached(nowMs, _wakeAtMs)) {
       _alarmSeconds = 0;
       _state = STATE_ALARM;
+      napLog("alarm");
     }
 
     var strength = 0;

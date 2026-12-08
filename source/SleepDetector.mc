@@ -29,7 +29,8 @@ import Toybox.Lang;
 // countdown measures time actually asleep rather than time since we noticed.
 //
 // All thresholds are starting points chosen from typical wrist-actigraphy
-// numbers; tune them against a real Instinct 2 (see NOTES.md).
+// numbers; tune them against a real Instinct 2 from the epoch lines debug
+// builds log (napLog(), NapLog.mc; see NOTES.md).
 
 const EPOCH_SECONDS = 30;
 const MOVEMENT_THRESHOLD = 40;   // milli-g, per-second movement score
@@ -51,6 +52,7 @@ class SleepDetector {
   private var _second as Number = 0;        // seconds into the open epoch
   private var _epoch as Number = 0;         // epochs closed so far
   private var _movingSeconds as Number = 0; // in the open epoch
+  private var _maxMovement as Number = 0;   // in the open epoch (for the log)
   private var _hrSum as Number = 0;         // in the open epoch
   private var _hrCount as Number = 0;
   private var _baselineSum as Number = 0;   // sum of epoch mean HRs
@@ -78,6 +80,9 @@ class SleepDetector {
     if (movement > MOVEMENT_THRESHOLD) {
       _movingSeconds += 1;
     }
+    if (movement > _maxMovement) {
+      _maxMovement = movement;
+    }
     if (heartRate != null && heartRate > 0) {
       _hrSum += heartRate;
       _hrCount += 1;
@@ -103,6 +108,15 @@ class SleepDetector {
       _baselineCount += 1;
     }
 
+    napLog(Lang.format("epoch,$1$,$2$,$3$,$4$,$5$,$6$", [
+      _epoch,
+      _movingSeconds,
+      _maxMovement,
+      hr,
+      _stillRun,
+      _baselineCount > 0 ? _baselineSum / _baselineCount : 0,
+    ]));
+
     _recentHr.add(hr);
     if (_recentHr.size() > CONFIRM_EPOCHS) {
       _recentHr = _recentHr.slice(1, null);
@@ -110,6 +124,7 @@ class SleepDetector {
 
     _second = 0;
     _movingSeconds = 0;
+    _maxMovement = 0;
     _hrSum = 0;
     _hrCount = 0;
     _epoch += 1;

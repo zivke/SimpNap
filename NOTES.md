@@ -9,6 +9,16 @@
   turn up Strict type-check nits — most likely the
   `registerSensorDataListener` options dictionary and the typed locals in
   `SimpNapView.onUpdate`.
+- **Collect real nap logs** (debug builds only, see `source/NapLog.mc`):
+  1. `make build` (a debug build — `make release` logs nothing).
+  2. Watch on USB: copy `bin/SimpNap.prg` to `GARMIN/APPS/`, and create an
+     empty `GARMIN/APPS/LOGS/SimpNap.TXT` — `System.println` only writes to
+     a log file that already exists.
+  3. Nap. Note roughly when you think you fell asleep and woke up.
+  4. Copy `SimpNap.TXT` back. One `epoch` line per 30 s: moving seconds,
+     max movement score, mean HR, still run, baseline. Compare against
+     your notes.
+  The device caps the log size and may roll it over — clear it between naps.
 - **Tune the detector** (`source/SleepDetector.mc`, constants at the top):
   - `MOVEMENT_THRESHOLD` (40 mg) — log per-second movement scores while
     lying still vs. fidgeting, set it between the two.

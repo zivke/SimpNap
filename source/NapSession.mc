@@ -136,6 +136,7 @@ class NapSession {
         });
       } catch (e) {
         // carry on without the accelerometer
+        napLog("accel-failed");
       }
     }
   }
