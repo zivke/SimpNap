@@ -48,6 +48,11 @@ class NapSession {
     _logic.start(System.getTimer(), _data.getNapMinutes());
     enableSensors();
     startTimer();
+    // One short buzz: the nap is on. (You're awake now; nothing buzzes again
+    // until the alarm — least of all when sleep is detected.)
+    if (Attention has :vibrate) {
+      Attention.vibrate([new Attention.VibeProfile(50, 200)] as Array<Attention.VibeProfile>);
+    }
   }
 
   // BACK during a nap: arms on the first press, cancels on the second.

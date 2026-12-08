@@ -9,7 +9,8 @@ countdown only once you've actually fallen asleep, then wakes you gently.
 
 - one setting, the nap length (10–90 min, default 20), set with up/down on
   the main screen — no menu
-- START begins a nap: heart rate and wrist movement are watched until sleep
+- START begins a nap (one short confirming buzz; nothing buzzes on sleep
+  detection): heart rate and wrist movement are watched until sleep
   onset is detected, then the countdown runs from the moment of onset
 - a gentle alarm: soft vibration pulses that get stronger, until any button
 - BACK twice (within 3 s) cancels a nap; START deliberately does nothing

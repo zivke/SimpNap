@@ -7,8 +7,8 @@ actually fallen asleep, counts down from that moment, and wakes you gently.
 
 1. Open SimpNap. The screen shows the nap length (default **20** min).
 2. **UP / DOWN** to change it.
-3. Press **START**, put the watch on your wrist (snug, like for sleep
-   tracking), lie down, close your eyes.
+3. Press **START** (one short buzz confirms it), keep the watch snug on
+   your wrist like for sleep tracking, lie down, close your eyes.
 4. The watch buzzes softly when it's time. Press any button.
 
 That's all.

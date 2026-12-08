@@ -9,7 +9,7 @@ follows [Semantic Versioning](https://semver.org/).
 ### Added
 - Ready screen: nap length (10–90 min, default 20) set with Up/Down —
   1-minute steps to 30, 5-minute steps above — and the time of day.
-- Start begins a nap. Heart rate and wrist movement are watched until sleep
+- Start begins a nap, confirmed by one short buzz. Heart rate and wrist movement are watched until sleep
   onset: 5 minutes still with heart rate dipped below the lying-awake
   baseline (taken from the first still minutes only, so fidgeting while
   settling in can't inflate it), or 10 minutes still regardless of heart rate. The countdown
