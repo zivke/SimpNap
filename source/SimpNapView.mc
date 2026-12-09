@@ -6,8 +6,14 @@ import Toybox.WatchUi;
 
 // The physical sub-screen (Instinct family), or null. `has`-guarded:
 // getSubscreen() is API 3.2.7, this app's minimum is 3.2.0.
+// Since SDK 9, x and y are declared nullable: a box without a position is
+// treated as no sub-screen at all.
 function subscreen() as Graphics.BoundingBox? {
-  return (WatchUi has :getSubscreen) ? WatchUi.getSubscreen() : null;
+  if (!(WatchUi has :getSubscreen)) {
+    return null;
+  }
+  var sub = WatchUi.getSubscreen();
+  return (sub != null && sub.x != null && sub.y != null) ? sub : null;
 }
 
 // The single screen, drawn in code for every shape (percentages, plus the
@@ -96,8 +102,9 @@ class SimpNapView extends WatchUi.View {
     var subX = 0;
     var subY = 0;
     if (sub != null) {
-      subX = sub.x + sub.width / 2;
-      subY = sub.y + sub.height / 2;
+      // subscreen() only returns boxes with a position.
+      subX = (sub.x as Number) + sub.width / 2;
+      subY = (sub.y as Number) + sub.height / 2;
       dc.fillCircle(subX, subY, sub.width / 2 + 4);
     }
     dc.setColor(bg, Graphics.COLOR_TRANSPARENT);
@@ -111,11 +118,11 @@ class SimpNapView extends WatchUi.View {
     var mainY = hybrid ? h * 70 / 100 : h * 63 / 100;
     var footY = h * 88 / 100;
 
-    var caption as String? = null;
-    var main as String = "";
-    var mainFont as Graphics.FontDefinition = Graphics.FONT_NUMBER_HOT;
-    var foot as String? = null;
-    var subText as String? = null;
+    var caption = null;
+    var main = "";
+    var mainFont = Graphics.FONT_NUMBER_HOT;
+    var foot = null;
+    var subText = null;
 
     var state = _session.getState();
     if (state == STATE_READY) {
